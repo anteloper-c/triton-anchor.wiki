@@ -1,19 +1,9 @@
 # Getting-Started
 
-本页整合 README 与构建文档中的环境配置、构建、安装和验证流程。Docker 配置、LLVM 编译参数等最新细节以[构建与环境配置指南](https://github.com/anteloper-c/triton-anchor/blob/main/docs/build.md)为准。
+> [!NOTE]
+> 本页完整同步仓库中的构建与环境配置内容，并补充首次接入所需的源码获取和后端入口。最新版本请同时核对[构建与环境配置指南原文](https://github.com/anteloper-c/triton-anchor/blob/main/docs/build.md)。
 
-## 1. 环境要求
-
-| 依赖 | 要求 | 用途 |
-| --- | --- | --- |
-| 操作系统 | 推荐 Ubuntu 24.04 | 推荐在 Docker 中构建 |
-| Python | 3.9+，推荐 3.10 | Python 包与前端逻辑 |
-| CMake | 3.20+ | C++ 扩展构建 |
-| Ninja | 1.10+ | 构建系统 |
-| LLVM/MLIR | 与 `triton/cmake/llvm-hash.txt` 对齐 | 完整构建必需 |
-| pybind11 | 2.10+ | Python 与 C++ 绑定 |
-
-## 2. 获取代码
+## 获取源码
 
 克隆仓库时需要同时获取 Triton 子模块：
 
@@ -28,125 +18,154 @@ cd triton-anchor
 git submodule update --init --recursive
 ```
 
-## 3. Docker 与系统依赖
+## 构建与环境配置
 
-构建文档推荐使用 Ubuntu 24.04 容器：
+本文档介绍了如何从零开始配置开发环境，并构建 `triton-anchor` 及其底层的相关依赖。由于 Triton 编译栈涉及大量的 C++ 和 LLVM 依赖，强烈建议在 Docker 环境中进行构建。
+
+### 1. 基础容器与系统依赖 (Docker & APT)
+
+推荐使用 Ubuntu 24.04 作为基础系统镜像，并在启动容器时挂载你的代码目录：
 
 ```bash
-docker run --privileged -itd --name triton-anchor-dev     -v $PWD/workspace:/workspace     ubuntu:24.04
+# 后台启动基础镜像（可根据需要挂载硬件特定的驱动目录，例如 /opt/tpuv7）
+docker run --privileged -itd --name triton-anchor-dev \
+    -v $PWD/workspace:/workspace \
+    ubuntu:24.04
 
+# 进入容器
 docker exec -it triton-anchor-dev bash
 
+# 更新包索引
 apt update
-apt install -y     build-essential     cmake     ninja-build     git     python3     python3-pip     python3-venv     python3-dev     libz-dev     libzstd-dev     libxml2-dev
+
+# 安装基础编译工具链和依赖
+apt install -y \
+    build-essential \
+    cmake \
+    ninja-build \
+    git \
+    python3 \
+    python3-pip \
+    python3-venv \
+    python3-dev \
+    libz-dev \
+    libzstd-dev \
+    libxml2-dev
 ```
 
-如果已有满足依赖要求的开发环境，可以直接进入 Python 和 LLVM 配置步骤。
+### 2. Python 虚拟环境与包管理器
 
-## 4. Python 虚拟环境
-
-现有文档推荐使用 `uv` 管理隔离环境：
+为避免污染系统环境，推荐使用 [uv](https://github.com/astral-sh/uv) 管理 Python 虚拟环境，它比标准的 `pip` 快很多，且能够有效处理复杂的依赖树。
 
 ```bash
-pip3 install uv --break-system-packages
+# 安装 uv
+pip3 install uv --break-system-packages -i https://pypi.tuna.tsinghua.edu.cn/simple
+
+# 创建并激活虚拟环境
 uv venv /opt/venv
 source /opt/venv/bin/activate
+
+# 安装构建依赖
 uv pip install setuptools wheel pybind11
 ```
 
-## 5. 准备 LLVM 工具链
+### 3. 准备 LLVM 工具链
 
-triton-anchor 需要与 LLVM/MLIR 进行 C++ 级链接。LLVM 提交必须与当前 Triton 子模块锁定的版本一致：
+因为 `triton-anchor` 需要与 LLVM/MLIR 进行 C++ 级别的链接，所以你需要提前准备好 LLVM 工具链。
+
+#### 选项 A：使用预编译的 LLVM Release 包
+
+> **TODO**: 预编译包的获取途径与配置指南待完善。
+
+#### 选项 B：从源码手动编译 LLVM
+
+1. 查找 Triton 当前依赖的 LLVM 版本。检查 `triton/cmake/llvm-hash.txt` 文件来获取当前的版本哈希。例如，如果文件内容为：
+       10dc3a8e916d73291269e5e2b82dd22681489aa1
+
+   这意味着当前版本的 Triton 需要基于 [LLVM](https://github.com/llvm/llvm-project) 的 `10dc3a8e` 提交进行构建。
+
+2. 使用 `git checkout` 切换到对应的 LLVM 提交记录。如有需要，你可以对 LLVM 进行额外的源码修改。
+
+3. [编译 LLVM](https://llvm.org/docs/CMake.html)。例如，你可以运行如下命令：
+
+       $ cd $HOME/llvm-project  # 你的 LLVM 源码目录
+       $ mkdir build
+       $ cd build
+       $ cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_ASSERTIONS=ON ../llvm -DLLVM_ENABLE_PROJECTS="mlir;llvm;lld;clang" -DLLVM_TARGETS_TO_BUILD="host;<修改为你的目标架构，例如 RISCV>"
+       $ ninja
+
+4. 喝杯咖啡，这需要花费相当长的一段时间。
+
+5. 编译完成后，你的 LLVM 构建目录为 `$HOME/llvm-project/build`。你可以直接将其作为参数传给 `envsetup.sh` 脚本来进行环境变量初始化。
+
+### 4. 环境变量配置
+
+在进行构建之前，你需要通过 `envsetup.sh` 脚本配置相关的环境变量。
+
+| 变量名 | 默认值 | 说明 |
+|--------|--------|------|
+| `WORKSPACE` | `/workspace` | 工作目录，支持手动指定 |
+| `LLVM_BUILD_DIR` | `$WORKSPACE/llvm-release` | LLVM 编译产物主目录，支持手动指定 |
+| `TTGPU` | 空 | 是否启用特殊pass |
+
+你可以通过如下方式来初始化环境：
 
 ```bash
-cat triton/cmake/llvm-hash.txt
-```
-
-当前构建文档列出两种方式：
-
-1. 使用预编译 LLVM Release 包；获取方式仍标记为待完善。
-2. 从源码编译 LLVM，并切换到 `llvm-hash.txt` 指定的提交。
-
-源码构建示例：
-
-```bash
-cd /path/to/llvm-project
-mkdir build
-cd build
-
-cmake -G Ninja   -DCMAKE_BUILD_TYPE=Release   -DLLVM_ENABLE_ASSERTIONS=ON   -DLLVM_ENABLE_PROJECTS="mlir;llvm;lld;clang"   -DLLVM_TARGETS_TO_BUILD="host;RISCV"   ../llvm
-
-ninja
-```
-
-目标架构应根据实际硬件调整。完整说明参阅[构建原文](https://github.com/anteloper-c/triton-anchor/blob/main/docs/build.md#3-准备-llvm-工具链)。
-
-## 6. 配置环境变量
-
-`envsetup.sh` 使用以下主要变量：
-
-| 变量 | 默认值 | 说明 |
-| --- | --- | --- |
-| `WORKSPACE` | `/workspace` | 工作目录，可手动指定 |
-| `LLVM_BUILD_DIR` | `$WORKSPACE/llvm-release` | LLVM 编译产物目录 |
-| `TTGPU` | 空 | 是否启用特殊 pass |
-
-使用默认 LLVM 路径：
-
-```bash
+# 使用默认路径 (/workspace/llvm-release)
 source envsetup.sh
-```
 
-使用自定义 LLVM 构建目录：
-
-```bash
+# 如果您有自定义的 LLVM 构建路径，请通过环境变量传入：
 export LLVM_BUILD_DIR=/path/to/llvm-release
 source envsetup.sh
 ```
 
-需要启用特殊 TTGPU pass 时：
+如果需要启用特殊pass，需要指定该环境变量
 
 ```bash
 export TTGPU=1
-source envsetup.sh
 ```
 
-## 7. 构建并安装
+### 5. 安装 triton-anchor
 
-在仓库根目录执行：
+`triton-anchor` 包含了上游 Triton 的核心 C++ 基础设施以及自身的扩展管线（如 `triton-linalg`），负责构建完整的编译管线和分发 AnchorIR 规范。通过 `uv` 可以在隔离模式下进行编译与极速安装：
 
 ```bash
+# 假设你已经克隆了代码到 /workspace/triton-anchor
+cd /workspace/triton-anchor
+
+# 1. 构建分发包 (wheel)
 uv build --wheel --no-build-isolation
+
+# 2. 安装生成的 wheel 包
 uv pip install dist/triton_anchor-*.whl
 ```
 
-构建完成后，wheel 位于 `dist/` 目录。
+### 6. 构建与集成硬件后端 (Out-of-Tree)
 
-## 8. 验证安装
+> **TODO**: 硬件后端的具体构建与集成流程待完善。
+> 请参考对应的硬件后端仓库（如 `triton-all-backends/sophgo`）中的专用说明文档。
 
-验证 Python 包：
+### 7. 验证安装
+
+完成构建后，Triton 会通过 `entry_points` 自动发现已安装的后端。
 
 ```bash
+# 验证 Python 包是否安装
 python3 -c "import triton_anchor; print('triton-anchor loaded')"
-```
 
-验证 Triton 自动发现已安装的硬件后端：
-
-```bash
+# 验证底层硬件后端是否被 Triton 自动发现
 python3 -c "from triton.backends import backends; print(backends)"
 ```
 
-运行项目冒烟测试：
+运行冒烟测试，全面验证 C++ 绑定、MLIR Dialect 注册、HWCapability、AnchorIR Validator、TTIR Pipeline 以及 TTIR 生成等核心功能：
 
 ```bash
 python3 tests/test_smoke.py
 ```
 
-该测试覆盖 C++ 绑定、MLIR Dialect 注册、HWCapability、AnchorIR Validator、TTIR Pipeline 和 TTIR 生成等核心功能。
+## 硬件后端接入
 
-## 9. 接入硬件后端
-
-硬件后端以独立的 out-of-tree 包构建和发布。完成 triton-anchor 安装后，请继续阅读：
+完成 triton-anchor 构建和安装后，硬件后端应作为独立的 out-of-tree 包接入。完整流程和代码示例见：
 
 - [Backend-Integration-Guide](Backend-Integration-Guide)
 - [自定义硬件后端指南原文](https://github.com/anteloper-c/triton-anchor/blob/main/docs/custom_backend.md)
@@ -156,5 +175,5 @@ python3 tests/test_smoke.py
 **文档维护**
 
 - 权威来源：[README.md](https://github.com/anteloper-c/triton-anchor/blob/main/README.md)、[docs/build.md](https://github.com/anteloper-c/triton-anchor/blob/main/docs/build.md)、[docs/custom_backend.md](https://github.com/anteloper-c/triton-anchor/blob/main/docs/custom_backend.md)
-- 同步状态：已基于当前 `main` 分支公开内容整理
+- 同步状态：已完整同步当前 `main` 分支的构建文档内容
 - 维护责任人：`anteloper-c/triton-anchor Maintainers`

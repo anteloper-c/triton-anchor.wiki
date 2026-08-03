@@ -1,12 +1,13 @@
 # Backend-Integration-Guide
 
-triton-anchor 采用“前端核心 + 后端插件”架构。硬件后端作为独立 Python 包存在，通过 `entry_points` 被 Triton 自动发现和加载，不需要修改 Triton 或 triton-anchor 源码。
+> [!NOTE]
+> 本页完整同步仓库中的自定义硬件后端指南，并在原文基础上附加接入检查清单。最新接口与示例请同时核对[自定义硬件后端指南原文](https://github.com/anteloper-c/triton-anchor/blob/main/docs/custom_backend.md)。
 
-本页整理现有后端文档中的完整接入流程。接口示例和最新实现要求以[自定义硬件后端指南原文](https://github.com/anteloper-c/triton-anchor/blob/main/docs/custom_backend.md)为准。
+`triton-anchor` 采用"前端核心 + 后端插件"架构。后端以独立的 Python 包形式存在，通过 `entry_points` 机制被 Triton 自动发现和加载，无需修改 Triton 或 triton-anchor 源码。
 
 ## 1. 架构总览
 
-```text
+```
 @triton.jit 装饰的函数
     │
     ▼  首次调用时触发编译
@@ -17,147 +18,187 @@ compiler.py — MyDeviceBackend(BaseBackend)
     ▼  编译完成后加载执行
 driver.py — MyDeviceDriver(DriverBase)
     │  launcher_cls → MyDeviceLauncher
-    │  设备管理接口（target、stream、device）
+    │  设备管理接口 (target, stream, device)
     │
-    ▼  每次 Kernel 调用时
+    ▼  每次 kernel 调用时
 MyDeviceLauncher.__call__()
-    └── 加载编译产物并调用硬件运行时 API
+    └── 加载 .so 并调用硬件运行时 API 执行
 ```
 
-## 2. 建立独立后端包
-
-现有文档给出的项目结构如下：
+### 项目结构
 
 ```text
 triton-mydevice-backend/
-├── pyproject.toml
-├── CMakeLists.txt
-├── csrc/
-├── triton_mydevice/
-│   ├── __init__.py
-│   ├── compiler.py
-│   └── driver.py
+├── pyproject.toml             # 依赖与 entry_points 注册
+├── CMakeLists.txt             # C++ 构建（如有自定义 Dialect/Pass）
+├── csrc/                      # C++ 源码（MLIR Dialect、Conversion Pass、Pybind11）
+├── triton_mydevice/           # Python 包（后端核心只需三个文件）
+│   ├── __init__.py            # 导出 compiler_cls / driver_cls + 后端注册
+│   ├── compiler.py            # 继承 BaseBackend，定义编译管线
+│   └── driver.py              # 继承 DriverBase，定义 Launcher + Driver
 └── tests/
     └── test_smoke.py
 ```
 
-- `pyproject.toml`：依赖配置和 entry point 注册。
-- `CMakeLists.txt`、`csrc/`：可选的自定义 Dialect、Pass 和 Pybind11 构建。
-- `compiler.py`：继承 `BaseBackend`，定义编译管线。
-- `driver.py`：继承 `DriverBase`，定义 Launcher 与设备接口。
-- `tests/`：后端发现和运行时冒烟测试。
+## 2. 插件注册
 
-## 3. 注册后端插件
-
-在后端包的 `pyproject.toml` 中注册到 `triton.backends`：
+通过 `pyproject.toml` 注册到 `triton.backends` 分组：
 
 ```toml
 [project.entry-points."triton.backends"]
 my_device = "triton_mydevice"
 ```
 
-安装后，Triton 会从该分组自动发现后端。
-
-## 4. 导出编译器和驱动
-
-后端包入口需要导出 `compiler_cls` 与 `driver_cls`：
+## 3. 导出核心类
 
 ```python
 # triton_mydevice/__init__.py
 from .compiler import MyDeviceBackend
 from .driver import MyDeviceDriver
 
-compiler_cls = MyDeviceBackend
+compiler_cls = MyDeviceBackend   # Triton 的 _discover_backends() 读取
 driver_cls = MyDeviceDriver
 ```
 
-如果后端需要在 `import triton_mydevice` 时立即激活，原文还提供了主动写入 `triton.backends.backends` 并设置当前 Driver 的方式。一般情况下优先使用 entry point 自动发现机制。
-
-## 5. 实现编译器后端
-
-`MyDeviceBackend` 继承 `BaseBackend`。现有指南要求实现或处理以下核心接口：
-
-| 接口 | 作用 |
-| --- | --- |
-| `supports_target()` | 判断后端是否支持当前 target |
-| `parse_options()` | 解析 `@triton.jit` 编译选项 |
-| `pack_metadata()` | 将编译元数据传递给 Launcher |
-| `load_dialects()` | 注册自定义 MLIR Dialect |
-| `add_stages()` | 定义从 TTIR 到最终产物的编译 stages |
-
-最小结构示例：
+如果需要 `import triton_mydevice` 即激活后端，可在 `__init__.py` 中主动注入：
 
 ```python
+from triton.backends import backends, Backend
+from triton.runtime.driver import driver as _driver_config
+
+backends["my_device"] = Backend(compiler=MyDeviceBackend, driver=MyDeviceDriver)
+_driver_config.set_active(MyDeviceDriver())
+```
+
+## 4. 实现编译器后端 (`compiler.py`)
+
+继承 `BaseBackend`，核心是 `add_stages()` 定义编译管线：
+
+```python
+# triton_mydevice/compiler.py
 from triton.backends.compiler import BaseBackend, GPUTarget
 
 class MyDeviceBackend(BaseBackend):
-    binary_ext = "so"
+    binary_ext = 'so'
 
     @staticmethod
     def supports_target(target: GPUTarget):
-        return target.backend == "my_device"
+        return target.backend == 'my_device'
 
     def parse_options(self, opts):
+        # 解析 @triton.jit 的 kwargs，返回 Options 对象
         ...
 
     def pack_metadata(self, metadata):
+        # 将编译元数据打包为 tuple，传递给 Launcher
         ...
 
     def load_dialects(self, ctx):
+        # 加载自定义 MLIR 方言（如有 C++ Dialect）
         ...
 
     def add_stages(self, stages, options):
-        stages["ttir"] = lambda src, metadata: make_ttir(src, metadata, options)
-        stages["linalg"] = lambda src, metadata: make_linalg(src, metadata, options)
-        stages["so"] = lambda src, metadata: make_binary(src, metadata)
+        stages["ttir"]   = lambda src, metadata: _make_ttir(src, metadata, options)
+        stages["linalg"] = lambda src, metadata: _make_linalg(src, metadata, options)
+        stages["so"]     = lambda src, metadata: _make_binary(src, metadata)
 ```
 
 ### 编译阶段
 
-每个普通 stage 接收 `(module, metadata)` 并返回下一阶段输入。典型流程为：
-
-1. TTIR 优化：运行 inliner、combine、canonicalizer、CSE、LICM 等 pass。
-2. TTIR 到 Linalg：使用 triton-anchor 的 Adapter 或转换 pass。
-3. Linalg 到硬件产物：调用硬件编译工具链并生成 `.so`、`.elf` 或其他二进制。
-
-> [!CAUTION]
-> 最后一个编译 stage 必须返回 `bytes`，不能返回文件路径。Triton 缓存系统会接管字节流；产物路径等信息可通过 metadata 传给 Launcher。
-
-## 6. 实现运行时驱动
-
-`driver.py` 包含四类组件：
-
-| 组件 | 职责 |
-| --- | --- |
-| Device Utils | 查询设备属性，通过 `load_binary()` 传递编译产物 |
-| Launcher | 解析 JIT 参数并调用硬件运行时 API |
-| Device Interface | 提供 Device、Stream、Event 和同步语义 |
-| Driver | 设备管理入口，继承 `DriverBase` |
-
-驱动最小结构：
+每个 stage 签名为 `(module, metadata) → module`，最后一个 stage 必须返回 `bytes`。
 
 ```python
+def _make_ttir(mod, metadata, options):
+    """Stage 1: 标准 TTIR 优化 (inliner, combine, cse, licm 等)。"""
+    from triton._C.libtriton import ir, passes
+    pm = ir.pass_manager(mod.context)
+    passes.common.add_inliner(pm)
+    passes.ttir.add_combine(pm)
+    passes.common.add_canonicalizer(pm)
+    # ... 其他标准 passes
+    pm.run(mod)
+    return mod
+
+
+def _make_linalg(mod, metadata, options):
+    """Stage 2: TTIR → Linalg（使用 triton-anchor 的 adapter pass 管线）。"""
+    from triton._C.libtriton.anchor import anchor_passes as passes
+    pm = ir.pass_manager(mod.context)
+    tl = passes.triton_to_linalg
+    tl.add_triton_to_linalg(pm)
+    # ... 其他 anchor passes
+    pm.run(mod)
+    return mod
+
+
+def _make_binary(mod, metadata) -> bytes:
+    """Stage 3: Linalg → 硬件二进制。
+
+    1. Dump IR 到文件
+    2. 调用硬件编译工具链（你的编译器）
+    3. 读取产物 .so 为 bytes 返回
+    """
+    metadata.setdefault("shared", 0)
+    function_name = metadata["name"]
+    # ... dump mod 到 .mlir 文件
+    # ... 调用硬件编译器
+    # ... 读取 .so
+    metadata["so_path"] = so_path          # Launcher 通过此字段获取路径
+    with open(so_path, "rb") as f:
+        return f.read()                    # 必须返回 bytes
+```
+
+> [!CAUTION]
+> 最后一个 stage **必须返回 `bytes`**，不要返回文件路径字符串。Triton 的缓存系统会接管这串字节流并写入 `~/.triton/cache`。
+
+## 5. 实现运行时驱动 (`driver.py`)
+
+driver.py 包含四个组件：
+
+| 组件 | 职责 |
+|------|------|
+| `MyDeviceUtils` | 设备属性查询、`load_binary()` 透传编译产物 |
+| `MyDeviceLauncher` | 解析 JIT 参数，调用硬件 API 执行 kernel |
+| `MyDeviceInterface` | 模拟 CUDA 的 Event/Stream 语义（autotuner 需要） |
+| `MyDeviceDriver` | 设备管理入口，继承 `DriverBase` |
+
+```python
+# triton_mydevice/driver.py
 from triton.backends.compiler import GPUTarget
 from triton.backends.driver import DriverBase
 
+
 class MyDeviceUtils:
+    """设备属性 + load_binary (透传编译产物给 Launcher)。"""
     @staticmethod
     def load_binary(name, kernel_obj, shared, device):
         return (None, kernel_obj, None, None)
 
+
 class MyDeviceLauncher:
+    """内核启动器。
+
+    __init__(src, metadata): 从 src 提取 constants/signature，
+                             计算非常量参数的位置映射。
+    __call__(*args):         前 9 个是 triton 框架参数 (grid, stream, hooks...),
+                             第 10 个起是用户 kernel 参数。
+    """
     def __init__(self, src, metadata):
+        # 解析 src.constants, src.signature → 参数位置映射
         self.kernel_name = getattr(metadata, "name", "kernel")
         self.so_path = getattr(metadata, "so_path", "")
 
     def __call__(self, *args, **kwargs):
-        grid_x, grid_y, grid_z = args[0], args[1], args[2]
+        gridX, gridY, gridZ = args[0], args[1], args[2]
         kernel_user_args = args[9:]
-        # 调用硬件运行时 API
+        # 调用你的硬件运行时 API
+        # my_runtime.launch(self.so_path, self.kernel_name, kernel_user_args, grid=...)
+
 
 class MyDeviceInterface:
-    # 实现 current_device、synchronize、Event、Stream 等接口
-    ...
+    """模拟 CUDA device/stream/event（triton benchmarking 需要）。"""
+    # 实现 current_device(), synchronize(), Event(), Stream() 等
+
 
 class MyDeviceDriver(DriverBase):
     def __init__(self):
@@ -174,15 +215,16 @@ class MyDeviceDriver(DriverBase):
 
     def get_device_interface(self):
         return MyDeviceInterface
+
+    # 还需实现: get_current_device(), get_current_stream(),
+    #           get_device_capability(), set_current_device() 等
 ```
 
-实现时还需要根据 Triton 接口补充当前设备、当前 Stream、设备能力和切换设备等方法。
-
-## 7. 测试与验证
-
-现有指南提供的最小冒烟测试检查 target 支持和 Driver 激活状态：
+## 6. 测试与验证
 
 ```python
+# tests/test_smoke.py
+import triton_mydevice
 from triton.backends.compiler import GPUTarget
 from triton_mydevice.compiler import MyDeviceBackend
 from triton_mydevice.driver import MyDeviceDriver
@@ -195,13 +237,9 @@ assert driver.is_active()
 print(f"current_target: {driver.get_current_target()}")
 ```
 
-安装后还应验证 entry point 是否被 Triton 发现：
+**一切就绪后，你就可以通过 `@triton.jit` 让 Triton 前端经由 `triton-anchor` 平滑地调用你的自定义芯片后端了！**
 
-```bash
-python3 -c "from triton.backends import backends; print(backends)"
-```
-
-## 8. 接入检查清单
+## 7. 接入检查清单
 
 ### 包与注册
 
@@ -236,5 +274,5 @@ python3 -c "from triton.backends import backends; print(backends)"
 **文档维护**
 
 - 权威来源：[docs/custom_backend.md](https://github.com/anteloper-c/triton-anchor/blob/main/docs/custom_backend.md)
-- 同步状态：已基于当前 `main` 分支公开内容整理
+- 同步状态：已完整同步当前 `main` 分支的后端指南内容，并附加接入检查清单
 - 维护责任人：`anteloper-c/triton-anchor Maintainers`
