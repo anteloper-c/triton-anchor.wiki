@@ -4,7 +4,7 @@
 
 triton-anchor 是面向多款芯片的共性编译前端，在统一的 Triton 编译前端中，以插件化方式支持 RISC-V Matrix、RISC-V Tensor 和 SIMT/GPGPU 等计算架构。
 
-项目接收 `@triton.jit` Kernel，负责 Triton DSL 解析、TTIR 生成与优化，并输出硬件感知但非最终硬件二进制的 IR。PyTorch 算子注册与 Triton Kernel 编写由 FlagGems 等算子库负责；硬件指令选择、寄存器分配、二进制生成和运行时驱动由各 out-of-tree 硬件后端负责。
+triton-anchor 基于上游 Triton 处理 `@triton.jit` Kernel，当前提供统一的 TTIR 优化管线、TTIR 到 Linalg 的转换 Adapter、硬件能力描述和 AnchorIR 合规性验证，为 out-of-tree 硬件后端生成硬件感知 IR 提供公共前端基础。PyTorch 算子注册与 Triton Kernel 编写由 FlagGems 等算子库负责；硬件指令选择、寄存器分配、二进制生成和运行时驱动由各硬件后端负责。
 
 AnchorIR 是 triton-anchor 定义的双轨统一输出契约，用于管理 Linalg 与 TritonGPU 两条转换路径的输出。项目的详细边界、架构和编译流程请阅读[项目 README](https://github.com/anteloper-c/triton-anchor/blob/main/README.md)。
 
