@@ -6,7 +6,7 @@ triton-anchor 是面向多款芯片的共性编译前端，在统一的 Triton �
 
 ## 快速导航
 
-| 页面 | 内容 | 状态 |
+| 页面 | 简介 | 状态 |
 | --- | --- | --- |
 | [Getting-Started](Getting-Started) | 构建、安装与验证 | 基于现有文档整理 |
 | [Backend-Integration-Guide](Backend-Integration-Guide) | 自定义硬件后端接入索引 | 基于现有文档整理 |

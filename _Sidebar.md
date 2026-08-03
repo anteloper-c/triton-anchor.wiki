@@ -25,5 +25,3 @@
 
 - [Wiki 所在仓库](https://github.com/anteloper-c/triton-anchor)
 - [上游项目仓库](https://github.com/RACE-org/triton-anchor)
-- [构建指南](https://github.com/RACE-org/triton-anchor/blob/main/docs/build.md)
-- [后端指南](https://github.com/RACE-org/triton-anchor/blob/main/docs/custom_backend.md)
