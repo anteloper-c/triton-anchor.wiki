@@ -1,4 +1,4 @@
-# 快速开始
+# Getting-Started
 
 本页仅整理现有构建文档中的最短安装路径。Docker、系统依赖和 LLVM 源码构建等完整说明，请直接阅读[构建与环境配置指南](https://github.com/RACE-org/triton-anchor/blob/main/docs/build.md)。
 

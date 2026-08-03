@@ -1,3 +1,3 @@
-# 贡献指南
+# Contributing
 
 文档待合入

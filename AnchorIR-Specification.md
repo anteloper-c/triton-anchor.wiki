@@ -1,3 +1,3 @@
-# AnchorIR 规范
+# AnchorIR-Specification
 
 文档待合入

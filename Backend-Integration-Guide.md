@@ -1,4 +1,4 @@
-# 后端接入全流程
+# Backend-Integration-Guide
 
 triton-anchor 的硬件后端以独立 Python 包存在，通过 `entry_points` 被 Triton 自动发现，不需要修改 Triton 或 triton-anchor 源码。
 
