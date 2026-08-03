@@ -20,8 +20,3 @@
 
 - [Contributing](Contributing)
 - [Changelog](Changelog)
-
----
-
-- [Wiki 所在仓库](https://github.com/anteloper-c/triton-anchor)
-- [上游项目仓库](https://github.com/RACE-org/triton-anchor)
