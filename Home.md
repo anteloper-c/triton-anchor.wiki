@@ -1,4 +1,4 @@
-# Welcome to the Triton Anchor Developers' Wiki
+# Welcome to Triton Anchor Developer's Wiki
 
 triton-anchor 是面向多款芯片的共性编译前端，在统一的 Triton 编译前端中支持 RISC-V Matrix、RISC-V Tensor 和 SIMT/GPGPU 等计算架构。AnchorIR 是项目定义的双轨统一输出契约。
 
