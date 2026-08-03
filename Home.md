@@ -42,15 +42,15 @@ AnchorIR 是双轨统一输出契约。它让不同计算范式复用公共前�
 | 页面 | 内容 | 当前状态 |
 | --- | --- | --- |
 | [快速开始](Getting-Started) | 环境准备、构建、安装、验证与下一步 | 已根据现有文档提炼 |
-| [AnchorIR 规范](AnchorIR-Specification) | 双轨契约与两阶段验证概览 | 来源待合入 |
+| [AnchorIR 规范](AnchorIR-Specification) | 双轨契约与两阶段验证概览 | 文档待合入 |
 | [后端接入全流程](Backend-Integration-Guide) | 插件注册、编译器、驱动与验收清单 | 已根据现有文档提炼 |
-| [Adapter 开发](Adapter-Development) | Adapter 边界、选型与开发入口 | 来源待合入 |
-| [兼容性矩阵](Compatibility-Matrix) | 当前可验证的环境基线与未来矩阵 | 来源待合入 |
-| [四家接入经验](Integration-Case-Studies) | 接入案例的统一记录框架 | 来源待合入 |
-| [常见问题排查](Troubleshooting) | 构建、发现、编译与运行诊断入口 | 部分内容可用 |
+| [Adapter 开发](Adapter-Development) | Adapter 边界、选型与开发入口 | 文档待合入 |
+| [兼容性矩阵](Compatibility-Matrix) | 当前可验证的环境基线与未来矩阵 | 文档待合入 |
+| [四家接入经验](Integration-Case-Studies) | 接入案例的统一记录框架 | 文档待合入 |
+| [常见问题排查](Troubleshooting) | 构建、发现、编译与运行诊断入口 | 文档待合入 |
 | [FAQ](FAQ) | 项目边界、轨道选择、测试与接入问答 | 已根据 README 提炼 |
-| [贡献指南](Contributing) | 贡献流程与文档协作约定 | 部分内容可用 |
-| [版本变更记录](Changelog) | 发布与兼容性变更入口 | 来源待合入 |
+| [贡献指南](Contributing) | 贡献流程与文档协作约定 | 文档待合入 |
+| [版本变更记录](Changelog) | 发布与兼容性变更入口 | 文档待合入 |
 
 ## 核心边界
 
