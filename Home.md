@@ -21,9 +21,9 @@ triton-anchor 是面向多款芯片的共性编译前端，在统一的 Triton �
 
 ---
 
-**文档维护**
+## Wiki 维护规范
 
-- 权威来源：[README.md](https://github.com/RACE-org/triton-anchor/blob/main/README.md)
-- 同步状态：已基于 `main` 分支公开内容整理（2026-08-03）
-- 维护责任人：`anteloper-c/triton-anchor Maintainers`
-- 本页定位：Wiki 首页与文档导航
+> [!NOTE]
+> - 与 [`docs/`](https://github.com/anteloper-c/triton-anchor/tree/main/docs) 目录保持同步；Wiki 页面可链接到仓库内文档，避免重复维护。同步状态：已基于 `main` 分支公开内容整理。
+> - 新文档优先写入 `docs/`，Wiki 作为导航索引层。
+> - Wiki 维护责任人：`anteloper-c/triton-anchor Maintainers`。
