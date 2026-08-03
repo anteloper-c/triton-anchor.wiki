@@ -19,21 +19,6 @@ triton-anchor 是面向多款芯片的共性编译前端，在统一的 Triton �
 | [贡献指南](Contributing) | 贡献指南 | 文档待合入 |
 | [版本变更记录](Changelog) | 版本变更记录 | 文档待合入 |
 
-## 现有仓库文档
-
-- [README.md](https://github.com/RACE-org/triton-anchor/blob/main/README.md)
-- [构建与环境配置指南](https://github.com/RACE-org/triton-anchor/blob/main/docs/build.md)
-- [自定义硬件后端指南](https://github.com/RACE-org/triton-anchor/blob/main/docs/custom_backend.md)
-- [升级 Triton 指南](https://github.com/RACE-org/triton-anchor/blob/main/docs/upgrade_triton.md)
-- [路线图](https://github.com/RACE-org/triton-anchor/blob/main/ROADMAP.md)
-- [安全策略](https://github.com/RACE-org/triton-anchor/blob/main/SECURITY.md)
-
-## 维护约定
-
-- 新内容优先合入仓库 README 或 `docs/`。
-- Wiki 只维护短摘要、导航和原文链接。
-- 来源尚未合入的页面只标记“文档待合入”。
-
 ---
 
 **文档维护**
