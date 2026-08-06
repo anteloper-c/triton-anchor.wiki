@@ -12,16 +12,17 @@ AnchorIR 是 triton-anchor 定义的双轨统一输出契约，用于管理 Lina
 
 | 页面 | 简介 | 状态 |
 | --- | --- | --- |
-| [Getting-Started](Getting-Started) | 构建、安装与验证 | 基于现有文档整理 |
-| [Backend-Integration-Guide](Backend-Integration-Guide) | 自定义硬件后端接入指南 | 基于现有文档整理 |
-| [FAQ](FAQ) | README 中的常见问题 | 基于现有文档整理 |
-| [AnchorIR-Specification](AnchorIR-Specification) | AnchorIR 规范 | 文档待合入 |
+| [Getting-Started](Getting-Started) | 构建、安装与验证 | 完整同步现有文档 |
+| [Triton 版本升级指南](https://github.com/anteloper-c/triton-anchor/blob/main/docs/upgrade_triton.md) | 升级上游 Triton 版本 | 直接链接仓库文档 |
+| [AnchorIR-Specification](AnchorIR-Specification) | AnchorIR 规范 | 直接链接仓库文档 |
 | [Adapter-Development](Adapter-Development) | Adapter 开发指南 | 文档待合入 |
+| [Backend-Integration-Guide](Backend-Integration-Guide) | 自定义硬件后端接入指南 | 完整同步现有文档 |
 | [Compatibility-Matrix](Compatibility-Matrix) | 版本兼容性矩阵 | 文档待合入 |
 | [Integration-Case-Studies](Integration-Case-Studies) | 接入案例 | 文档待合入 |
 | [Troubleshooting](Troubleshooting) | 常见问题排查 | 文档待合入 |
 | [Contributing](Contributing) | 贡献指南 | 文档待合入 |
 | [Changelog](Changelog) | 版本变更记录 | 文档待合入 |
+| [FAQ](FAQ) | README 中的常见问题 | 完整对应 README |
 
 ---
 
@@ -30,4 +31,4 @@ AnchorIR 是 triton-anchor 定义的双轨统一输出契约，用于管理 Lina
 > [!NOTE]
 > - 与 [`docs/`](https://github.com/anteloper-c/triton-anchor/tree/main/docs) 目录保持同步。
 > - 新文档优先写入 `docs/`，Wiki 作为导航索引层。
-> - Wiki 维护责任人：`anteloper-c/triton-anchor Maintainers`。
+> - Wiki 维护责任人：[huangkang-riscv](https://github.com/huangkang-riscv)。
