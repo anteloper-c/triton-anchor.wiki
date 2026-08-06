@@ -1,7 +1,7 @@
 # Getting-Started
 
 > [!NOTE]
-> 本页基于 `docs/build.md` + `docs/custom_backend.md` 整合，完整同步构建与环境配置内容，并提供硬件后端接入入口。最新版本请同时核对[构建与环境配置指南原文](https://github.com/anteloper-c/triton-anchor/blob/main/docs/build.md)。
+> 本页完整同步构建与环境配置内容，并提供硬件后端接入入口。最新版本请同时核对[构建与环境配置指南原文](https://github.com/anteloper-c/triton-anchor/blob/main/docs/build.md)。
 
 ## 构建与环境配置
 

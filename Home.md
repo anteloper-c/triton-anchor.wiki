@@ -16,7 +16,7 @@ AnchorIR 是 triton-anchor 定义的双轨统一输出契约，用于管理 Lina
 | [Triton-Upgrade-Guide](https://github.com/anteloper-c/triton-anchor/blob/main/docs/upgrade_triton.md) | 升级上游 Triton 版本 | 直接链接仓库文档 |
 | [AnchorIR-Specification](https://github.com/anteloper-c/triton-anchor/blob/main/docs/anchor_ir_spec.md) | AnchorIR 规范 | 直接链接仓库文档 |
 | [Adapter-Development](Adapter-Development) | Adapter 开发指南 | 文档待合入 |
-| [Backend-Integration-Guide](Backend-Integration-Guide) | 自定义硬件后端接入指南 | 完整同步现有文档 |
+| [Backend-Integration-Guide](Backend-Integration-Guide) | 自定义硬件后端接入指南 | 已同步 `docs/custom_backend.md`，接入清单待 T3.1 完成后同步 |
 | [Compatibility-Matrix](Compatibility-Matrix) | 版本兼容性矩阵 | 文档待合入 |
 | [Integration-Case-Studies](Integration-Case-Studies) | 接入案例 | 文档待合入 |
 | [Troubleshooting](Troubleshooting) | 常见问题排查 | 文档待合入 |

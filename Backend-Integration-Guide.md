@@ -1,7 +1,7 @@
 # Backend-Integration-Guide
 
 > [!NOTE]
-> 本页完整同步仓库中的自定义硬件后端指南，并在原文基础上附加接入检查清单。最新接口与示例请同时核对[自定义硬件后端指南原文](https://github.com/anteloper-c/triton-anchor/blob/main/docs/custom_backend.md)。
+> 本页已同步仓库中的自定义硬件后端指南。最新接口与示例请同时核对[自定义硬件后端指南原文](https://github.com/anteloper-c/triton-anchor/blob/main/docs/custom_backend.md)。接入清单待 T3.1 完成后同步。
 
 `triton-anchor` 采用"前端核心 + 后端插件"架构。后端以独立的 Python 包形式存在，通过 `entry_points` 机制被 Triton 自动发现和加载，无需修改 Triton 或 triton-anchor 源码。
 
@@ -239,40 +239,10 @@ print(f"current_target: {driver.get_current_target()}")
 
 **一切就绪后，你就可以通过 `@triton.jit` 让 Triton 前端经由 `triton-anchor` 平滑地调用你的自定义芯片后端了！**
 
-## 7. 接入检查清单
-
-### 包与注册
-
-- [ ] 后端以独立 Python 包维护。
-- [ ] `pyproject.toml` 已注册 `triton.backends` entry point。
-- [ ] 包入口已导出 `compiler_cls` 和 `driver_cls`。
-- [ ] 安装后可从 `triton.backends.backends` 中发现。
-
-### 编译器
-
-- [ ] `BaseBackend` 的目标判断、选项解析和元数据接口已实现。
-- [ ] `add_stages()` 已覆盖 TTIR、硬件感知 IR 和最终二进制阶段。
-- [ ] 自定义 Dialect 在使用前完成注册。
-- [ ] 最后一个 stage 返回 `bytes`。
-
-### 运行时
-
-- [ ] Driver 提供 target、device、stream 和 capability 等接口。
-- [ ] Launcher 能区分 Triton 框架参数与用户 Kernel 参数。
-- [ ] 编译元数据能够传递到 Launcher。
-- [ ] Device、Stream、Event 和同步语义满足运行需要。
-
-### 测试
-
-- [ ] 后端发现测试通过。
-- [ ] `supports_target()` 测试通过。
-- [ ] Driver 激活和当前 target 测试通过。
-- [ ] 最小 Kernel 的编译与执行链路通过。
-
 ---
 
 **文档维护**
 
 - 权威来源：[docs/custom_backend.md](https://github.com/anteloper-c/triton-anchor/blob/main/docs/custom_backend.md)
-- 同步状态：已完整同步当前 `main` 分支的后端指南内容，并附加接入检查清单
+- 同步状态：已同步 `docs/custom_backend.md`，接入清单待 T3.1 完成后同步
 - 维护责任人：[huangkang-riscv](https://github.com/huangkang-riscv)
