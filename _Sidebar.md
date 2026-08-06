@@ -2,7 +2,7 @@
 
 - [Home](Home)
 - [Getting-Started](Getting-Started)
-- [Triton 版本升级指南](https://github.com/anteloper-c/triton-anchor/blob/main/docs/upgrade_triton.md)
+- [Triton-Upgrade-Guide](https://github.com/anteloper-c/triton-anchor/blob/main/docs/upgrade_triton.md)
 
 ### 架构与规范
 

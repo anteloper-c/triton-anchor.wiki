@@ -1,7 +1,7 @@
 # Getting-Started
 
 > [!NOTE]
-> 本页完整同步仓库中的构建与环境配置内容。最新版本请同时核对[构建与环境配置指南原文](https://github.com/anteloper-c/triton-anchor/blob/main/docs/build.md)。
+> 本页基于 `docs/build.md` + `docs/custom_backend.md` 整合，完整同步构建与环境配置内容，并提供硬件后端接入入口。最新版本请同时核对[构建与环境配置指南原文](https://github.com/anteloper-c/triton-anchor/blob/main/docs/build.md)。
 
 ## 构建与环境配置
 
@@ -160,5 +160,5 @@ python3 tests/test_smoke.py
 **文档维护**
 
 - 权威来源：[docs/build.md](https://github.com/anteloper-c/triton-anchor/blob/main/docs/build.md)、[docs/custom_backend.md](https://github.com/anteloper-c/triton-anchor/blob/main/docs/custom_backend.md)
-- 同步状态：已完整同步当前 `main` 分支的构建文档内容
+- 同步状态：已基于当前 `main` 分支的 `docs/build.md` + `docs/custom_backend.md` 整合
 - 维护责任人：[huangkang-riscv](https://github.com/huangkang-riscv)
