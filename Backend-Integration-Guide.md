@@ -1,7 +1,7 @@
 # Backend-Integration-Guide
 
 > [!NOTE]
-> 本页已同步仓库中的自定义硬件后端指南。最新接口与示例请同时核对[自定义硬件后端指南原文](https://github.com/anteloper-c/triton-anchor/blob/main/docs/custom_backend.md)。接入清单待 T3.1 完成后同步。
+> 本页已同步上游仓库中的自定义硬件后端指南。最新接口与示例请同时核对[自定义硬件后端指南原文](https://github.com/RACE-org/triton-anchor/blob/main/docs/custom_backend.md)。接入清单待 T3.1 完成后同步。
 
 `triton-anchor` 采用"前端核心 + 后端插件"架构。后端以独立的 Python 包形式存在，通过 `entry_points` 机制被 Triton 自动发现和加载，无需修改 Triton 或 triton-anchor 源码。
 
@@ -243,6 +243,6 @@ print(f"current_target: {driver.get_current_target()}")
 
 **文档维护**
 
-- 权威来源：[docs/custom_backend.md](https://github.com/anteloper-c/triton-anchor/blob/main/docs/custom_backend.md)
-- 同步状态：已同步 `docs/custom_backend.md`，接入清单待 T3.1 完成后同步
+- 权威来源：[docs/custom_backend.md](https://github.com/RACE-org/triton-anchor/blob/main/docs/custom_backend.md)
+- 同步状态：已同步上游 `docs/custom_backend.md`；接入清单待 T3.1 完成后同步
 - 维护责任人：[huangkang-riscv](https://github.com/huangkang-riscv)

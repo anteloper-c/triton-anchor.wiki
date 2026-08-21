@@ -1,7 +1,7 @@
 # Getting-Started
 
 > [!NOTE]
-> 本页完整同步构建与环境配置内容，并提供硬件后端接入入口。最新版本请同时核对[构建与环境配置指南原文](https://github.com/anteloper-c/triton-anchor/blob/main/docs/build.md)。
+> 本页基于 `docs/build.md` + `docs/custom_backend.md` 整合，完整同步构建与环境配置内容，并提供硬件后端接入入口。最新版本请同时核对[构建与环境配置指南原文](https://github.com/RACE-org/triton-anchor/blob/main/docs/build.md)。
 
 ## 构建与环境配置
 
@@ -153,12 +153,12 @@ python3 tests/test_smoke.py
 完成 triton-anchor 构建和安装后，硬件后端应作为独立的 out-of-tree 包接入。完整流程和代码示例见：
 
 - [Backend-Integration-Guide](Backend-Integration-Guide)
-- [自定义硬件后端指南原文](https://github.com/anteloper-c/triton-anchor/blob/main/docs/custom_backend.md)
+- [自定义硬件后端指南原文](https://github.com/RACE-org/triton-anchor/blob/main/docs/custom_backend.md)
 
 ---
 
 **文档维护**
 
-- 权威来源：[docs/build.md](https://github.com/anteloper-c/triton-anchor/blob/main/docs/build.md)、[docs/custom_backend.md](https://github.com/anteloper-c/triton-anchor/blob/main/docs/custom_backend.md)
-- 同步状态：已基于当前 `main` 分支的 `docs/build.md` + `docs/custom_backend.md` 整合
+- 权威来源：[docs/build.md](https://github.com/RACE-org/triton-anchor/blob/main/docs/build.md)、[docs/custom_backend.md](https://github.com/RACE-org/triton-anchor/blob/main/docs/custom_backend.md)
+- 同步状态：已基于上游当前 `main` 分支的 `docs/build.md` + `docs/custom_backend.md` 整合
 - 维护责任人：[huangkang-riscv](https://github.com/huangkang-riscv)

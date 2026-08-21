@@ -29,7 +29,7 @@ triton-anchor 在上游 Triton 的基础上扩展了编译前端，使其支持�
 <details>
 <summary><b>Q: 如何为我的芯片创建后端？</b></summary>
 
-请参阅 [自定义硬件后端指南](https://github.com/anteloper-c/triton-anchor/blob/main/docs/custom_backend.md)，其中包含完整的 `BaseBackend` 和 `DriverBase` 实现示例。核心步骤：
+请参阅 [自定义硬件后端指南](https://github.com/RACE-org/triton-anchor/blob/main/docs/custom_backend.md)，其中包含完整的 `BaseBackend` 和 `DriverBase` 实现示例。核心步骤：
 1. 创建独立的 Python 包
 2. 注册 `entry_points` 到 `triton.backends`
 3. 实现 `compiler_cls` (BaseBackend) 和 `driver_cls` (DriverBase)
@@ -40,6 +40,6 @@ triton-anchor 在上游 Triton 的基础上扩展了编译前端，使其支持�
 
 **文档维护**
 
-- 权威来源：[README.md FAQ](https://github.com/anteloper-c/triton-anchor/blob/main/README.md#11-faq)
-- 同步状态：已完整对应当前 `main` 分支 README 的 FAQ 内容
+- 权威来源：[README.md FAQ](https://github.com/RACE-org/triton-anchor/blob/main/README.md#11-faq)
+- 同步状态：已完整对应上游当前 `main` 分支 README 的 FAQ 内容
 - 维护责任人：[huangkang-riscv](https://github.com/huangkang-riscv)
