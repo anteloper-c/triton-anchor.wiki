@@ -10,18 +10,18 @@ AnchorIR 是 triton-anchor 定义的双轨统一输出契约，用于管理 Lina
 
 ## 快速导航
 
-| 页面 | 简介 |
+| 页面 | 内容 |
 | --- | --- |
-| [Getting-Started](Getting-Started) | 快速开始指南（基于 `build.md` + `custom_backend.md` 整合） |
-| [AnchorIR-Specification](AnchorIR-Specification) | AnchorIR 规范；文档待合入 |
+| [Getting-Started](Getting-Started) | 快速开始指南（面向首次接入者） |
+| [AnchorIR-Specification](AnchorIR-Specification) | AnchorIR 规范 |
 | [Backend-Integration-Guide](Backend-Integration-Guide) | 后端接入全流程指南 |
-| [Adapter-Development](Adapter-Development) | Adapter 开发指南；文档待合入 |
+| [Adapter-Development](Adapter-Development) | Adapter 开发指南 |
 | [Compatibility-Matrix](https://github.com/RACE-org/triton-anchor/blob/main/docs/compatibility_matrix.md) | 版本兼容性矩阵 |
-| [Integration-Case-Studies](Integration-Case-Studies) | 四家接入经验；文档待合入 |
-| [Troubleshooting](Troubleshooting) | 常见问题排查；文档待合入 |
+| [Integration-Case-Studies](Integration-Case-Studies) | 四家接入经验 |
+| [Troubleshooting](Troubleshooting) | 常见问题排查 |
 | [Upgrade-Triton](https://github.com/RACE-org/triton-anchor/blob/main/docs/upgrade_triton.md) | Triton 版本升级指南 |
-| [Contributing](Contributing) | 贡献指南；文档待合入 |
-| [Changelog](Changelog) | 版本变更记录；文档待合入 |
+| [Contributing](Contributing) | 贡献指南 |
+| [Changelog](Changelog) | 版本变更记录 |
 | [FAQ](FAQ) | 常见问题解答 |
 
 ---
