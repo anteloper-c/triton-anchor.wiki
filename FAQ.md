@@ -41,4 +41,4 @@ triton-anchor 在上游 Triton 的基础上扩展了编译前端，使其支持�
 **文档维护**
 
 - 权威来源：[README.md FAQ](https://github.com/RACE-org/triton-anchor/blob/main/README.md#11-faq)
-- 维护责任人：[huangkang-riscv](https://github.com/huangkang-riscv)
+- 维护责任人：[anteloper-c](https://github.com/anteloper-c)、[huangkang-riscv](https://github.com/huangkang-riscv)

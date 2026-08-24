@@ -31,4 +31,4 @@ AnchorIR 是 triton-anchor 定义的双轨统一输出契约，用于管理 Lina
 > [!NOTE]
 > - 与 [`docs/`](https://github.com/RACE-org/triton-anchor/tree/main/docs) 目录保持同步；Wiki 页面可链接到仓库内文档，避免重复维护。
 > - 新文档优先写入 `docs/`，Wiki 作为导航索引层。
-> - Wiki 维护责任人：[huangkang-riscv](https://github.com/huangkang-riscv)。
+> - Wiki 维护责任人：[anteloper-c](https://github.com/anteloper-c)、[huangkang-riscv](https://github.com/huangkang-riscv)。

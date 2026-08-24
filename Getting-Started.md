@@ -159,4 +159,4 @@ python3 tests/test_smoke.py
 **文档维护**
 
 - 权威来源：[docs/build.md](https://github.com/RACE-org/triton-anchor/blob/main/docs/build.md)、[docs/custom_backend.md](https://github.com/RACE-org/triton-anchor/blob/main/docs/custom_backend.md)
-- 维护责任人：[huangkang-riscv](https://github.com/huangkang-riscv)
+- 维护责任人：[anteloper-c](https://github.com/anteloper-c)、[huangkang-riscv](https://github.com/huangkang-riscv)

@@ -244,4 +244,4 @@ print(f"current_target: {driver.get_current_target()}")
 **文档维护**
 
 - 权威来源：[docs/custom_backend.md](https://github.com/RACE-org/triton-anchor/blob/main/docs/custom_backend.md)
-- 维护责任人：[huangkang-riscv](https://github.com/huangkang-riscv)
+- 维护责任人：[anteloper-c](https://github.com/anteloper-c)、[huangkang-riscv](https://github.com/huangkang-riscv)
